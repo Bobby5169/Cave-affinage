@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Capteurs et Actionneurs de la Cave",
+        "description": "Sélectionne les sondes de température/hygrométrie et les interrupteurs pilotant les équipements.",
+        "data": {
+          "name": "Nom de la cave",
+          "temp_sensor": "Sonde de température",
+          "hum_sensor": "Sonde d'hygrométrie",
+          "heater_switch": "Actionneur chauffage",
+          "cooler_switch": "Actionneur refroidissement",
+          "humidifier_switch": "Actionneur humidificateur",
+          "dehumidifier_switch": "Actionneur déshumidificateur",
+          "fan_switch": "Actionneur ventilation / brassage"
+        }
+      },
+      "regulation": {
+        "title": "Consignes et Historique",
+        "description": "Configure les seuils de régulation, l'anti-court-cycle et la rétention d'historique.",
+        "data": {
+          "target_temp": "Température cible (°C)",
+          "temp_hysteresis": "Hystérésis température (°C)",
+          "target_hum": "Hygrométrie cible (%)",
+          "hum_hysteresis": "Hystérésis hygrométrie (%)",
+          "min_cycle_seconds": "Durée minimale entre commutations (secondes)",
+          "history_retention_days": "Rétention de l'historique local (jours)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres de la Cave d'Affinage",
+        "data": {
+          "name": "Nom de la cave",
+          "temp_sensor": "Sonde de température",
+          "hum_sensor": "Sonde d'hygrométrie",
+          "heater_switch": "Actionneur chauffage",
+          "cooler_switch": "Actionneur refroidissement",
+          "humidifier_switch": "Actionneur humidificateur",
+          "dehumidifier_switch": "Actionneur déshumidificateur",
+          "fan_switch": "Actionneur ventilation / brassage",
+          "target_temp": "Température cible (°C)",
+          "temp_hysteresis": "Hystérésis température (°C)",
+          "target_hum": "Hygrométrie cible (%)",
+          "hum_hysteresis": "Hystérésis hygrométrie (%)",
+          "min_cycle_seconds": "Durée minimale entre commutations (secondes)",
+          "history_retention_days": "Rétention de l'historique local (jours)"
+        }
+      }
+    }
+  }
+}

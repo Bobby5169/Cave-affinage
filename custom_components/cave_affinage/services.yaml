@@ -1,0 +1,154 @@
+add_item:
+  name: Ajouter une pièce en séchage
+  description: Enregistre une nouvelle pièce de charcuterie ou fromage dans la cave.
+  fields:
+    name:
+      name: Nom de la pièce
+      description: Exemple - Saucisson pur porc n°1
+      required: true
+      selector:
+        text:
+    charcuterie_type:
+      name: Type de charcuterie
+      required: true
+      selector:
+        select:
+          options:
+            - saucisson
+            - saucisse_seche
+            - coppa
+            - lonzo
+            - jambon
+            - pancetta
+            - magret
+            - fromage
+            - autre
+    initial_weight_g:
+      name: Poids de départ (g)
+      required: true
+      selector:
+        number:
+          min: 10
+          max: 50000
+          unit_of_measurement: g
+    target_weight_g:
+      name: Poids objectif (g)
+      required: true
+      selector:
+        number:
+          min: 10
+          max: 50000
+          unit_of_measurement: g
+    start_date:
+      name: Date de mise en séchage (ISO)
+      description: Optionnel (par défaut date/heure actuelle)
+      required: false
+      selector:
+        text:
+    notes:
+      name: Notes
+      required: false
+      selector:
+        text:
+
+log_weight:
+  name: Enregistrer un relevé de poids
+  description: Ajoute une pesée régulière pour suivre la perte de poids d'une pièce.
+  fields:
+    item_id:
+      name: ID de la pièce
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 100000
+    weight_g:
+      name: Poids mesuré (g)
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 50000
+          unit_of_measurement: g
+    notes:
+      name: Notes
+      required: false
+      selector:
+        text:
+
+complete_item:
+  name: Terminer ou archiver une pièce
+  description: Sort une pièce de la liste active de séchage.
+  fields:
+    item_id:
+      name: ID de la pièce
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 100000
+    status:
+      name: Statut final
+      default: completed
+      selector:
+        select:
+          options:
+            - completed
+            - archived
+
+custom_components/cave_affinage/translations/fr.json
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Capteurs et Actionneurs de la Cave",
+        "description": "Sélectionne les sondes de température/hygrométrie et les interrupteurs pilotant les équipements.",
+        "data": {
+          "name": "Nom de la cave",
+          "temp_sensor": "Sonde de température",
+          "hum_sensor": "Sonde d'hygrométrie",
+          "heater_switch": "Actionneur chauffage",
+          "cooler_switch": "Actionneur refroidissement",
+          "humidifier_switch": "Actionneur humidificateur",
+          "dehumidifier_switch": "Actionneur déshumidificateur",
+          "fan_switch": "Actionneur ventilation / brassage"
+        }
+      },
+      "regulation": {
+        "title": "Consignes et Historique",
+        "description": "Configure les seuils de régulation, l'anti-court-cycle et la rétention d'historique.",
+        "data": {
+          "target_temp": "Température cible (°C)",
+          "temp_hysteresis": "Hystérésis température (°C)",
+          "target_hum": "Hygrométrie cible (%)",
+          "hum_hysteresis": "Hystérésis hygrométrie (%)",
+          "min_cycle_seconds": "Durée minimale entre commutations (secondes)",
+          "history_retention_days": "Rétention de l'historique local (jours)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres de la Cave d'Affinage",
+        "data": {
+          "name": "Nom de la cave",
+          "temp_sensor": "Sonde de température",
+          "hum_sensor": "Sonde d'hygrométrie",
+          "heater_switch": "Actionneur chauffage",
+          "cooler_switch": "Actionneur refroidissement",
+          "humidifier_switch": "Actionneur humidificateur",
+          "dehumidifier_switch": "Actionneur déshumidificateur",
+          "fan_switch": "Actionneur ventilation / brassage",
+          "target_temp": "Température cible (°C)",
+          "temp_hysteresis": "Hystérésis température (°C)",
+          "target_hum": "Hygrométrie cible (%)",
+          "hum_hysteresis": "Hystérésis hygrométrie (%)",
+          "min_cycle_seconds": "Durée minimale entre commutations (secondes)",
+          "history_retention_days": "Rétention de l'historique local (jours)"
+        }
+      }
+    }
+  }
+}

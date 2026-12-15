@@ -1,0 +1,12 @@
+{
+  "domain": "cave_affinage",
+  "name": "Cave d'Affinage",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/Bobby5169/Cave-affinage",
+  "issue_tracker": "https://github.com/Bobby5169/Cave-affinage/issues",
+  "requirements": [],
+  "dependencies": ["recorder"],
+  "codeowners": ["@Bobby5169"],
+  "iot_class": "local_push"
+}
