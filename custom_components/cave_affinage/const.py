@@ -1,7 +1,18 @@
 from __future__ import annotations
 
+from homeassistant.const import Platform
+
 DOMAIN = "cave_affinage"
-PLATFORMS = ["climate", "sensor"]
+
+PLATFORMS: list[Platform] = [
+    Platform.CLIMATE,
+    Platform.SENSOR,
+    Platform.NUMBER,
+    Platform.TEXT,
+    Platform.SELECT,
+    Platform.SWITCH,
+    Platform.BUTTON,
+]
 
 CONF_NAME = "name"
 CONF_TEMP_SENSOR = "temp_sensor"
@@ -38,4 +49,19 @@ CHARCUTERIE_TYPES = [
     "magret",
     "fromage",
     "autre",
+]
+
+PREP_METHODS = [
+    "Sous vide",
+    "Enfouissement (sel / épices)",
+    "Saumure",
+    "Frottage à sec",
+    "Emboussage direct",
+    "Autre",
+]
+
+CLOSE_ACTIONS = [
+    "completed",
+    "archived",
+    "deleted",
 ]

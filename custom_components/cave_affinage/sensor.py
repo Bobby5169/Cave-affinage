@@ -10,23 +10,25 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
-from .controller import CaveController
+from .const import CONF_NAME, DEFAULT_NAME, DOMAIN
+from .controller import CaveAffinageController
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
 ) -> None:
-    controller: CaveController = hass.data[DOMAIN][entry.entry_id]
+    controller: CaveAffinageController = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         [
-            CaveTemperatureHistorySensor(controller, entry),
-            CaveHumidityHistorySensor(controller, entry),
-            CaveCycleStatusSensor(controller, entry),
-            CaveActiveItemsSensor(controller, entry),
+            CaveTemperatureSensor(entry, controller),
+            CaveHumiditySensor(entry, controller),
+            CaveCycleSensor(entry, controller),
+            CaveItemsSensor(entry, controller),
         ]
     )
 
@@ -34,103 +36,83 @@ async def async_setup_entry(
 class _BaseCaveSensor(SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, controller: CaveController, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, controller: CaveAffinageController) -> None:
         self._controller = controller
-        self._entry = entry
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=entry.data.get(CONF_NAME, DEFAULT_NAME),
+            manufacturer="Bobby5169",
+            model="Cave d'Affinage",
+        )
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(
-            async_dispatcher_connect(
-                self.hass, self._controller.signal_update, self._handle_update
-            )
-        )
+        self.async_on_remove(self._controller.register_listener(self._handle_update))
 
     @callback
     def _handle_update(self) -> None:
         self.async_write_ha_state()
 
 
-class CaveTemperatureHistorySensor(_BaseCaveSensor):
-    """Capteur de température dédié aux statistiques long terme HA."""
-
-    _attr_name = "Température Cave (Historique)"
+class CaveTemperatureSensor(_BaseCaveSensor):
+    _attr_name = "Température cave"
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
 
-    def __init__(self, controller: CaveController, entry: ConfigEntry) -> None:
-        super().__init__(controller, entry)
-        self._attr_unique_id = f"{entry.entry_id}_temp_history"
+    def __init__(self, entry: ConfigEntry, controller: CaveAffinageController) -> None:
+        super().__init__(entry, controller)
+        self._attr_unique_id = f"{entry.entry_id}_temperature_cave"
 
     @property
     def native_value(self) -> float | None:
         return self._controller.current_temp
 
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return {
-            "temp_avg_24h": self._controller.stats_24h.get("temp_avg_24h"),
-            "temp_min_24h": self._controller.stats_24h.get("temp_min_24h"),
-            "temp_max_24h": self._controller.stats_24h.get("temp_max_24h"),
-        }
 
-
-class CaveHumidityHistorySensor(_BaseCaveSensor):
-    """Capteur d'hygrométrie dédié aux statistiques long terme HA."""
-
-    _attr_name = "Hygrométrie Cave (Historique)"
+class CaveHumiditySensor(_BaseCaveSensor):
+    _attr_name = "Hygrométrie cave"
     _attr_device_class = SensorDeviceClass.HUMIDITY
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
 
-    def __init__(self, controller: CaveController, entry: ConfigEntry) -> None:
-        super().__init__(controller, entry)
-        self._attr_unique_id = f"{entry.entry_id}_hum_history"
+    def __init__(self, entry: ConfigEntry, controller: CaveAffinageController) -> None:
+        super().__init__(entry, controller)
+        self._attr_unique_id = f"{entry.entry_id}_hygrometrie_cave"
 
     @property
     def native_value(self) -> float | None:
         return self._controller.current_hum
 
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return {
-            "hum_avg_24h": self._controller.stats_24h.get("hum_avg_24h"),
-            "hum_min_24h": self._controller.stats_24h.get("hum_min_24h"),
-            "hum_max_24h": self._controller.stats_24h.get("hum_max_24h"),
-        }
 
-
-class CaveCycleStatusSensor(_BaseCaveSensor):
-    """Indique le cycle de régulation en cours."""
-
+class CaveCycleSensor(_BaseCaveSensor):
     _attr_name = "Cycle en cours"
-    _attr_icon = "mdi:hvac"
+    _attr_icon = "mdi:sync"
 
-    def __init__(self, controller: CaveController, entry: ConfigEntry) -> None:
-        super().__init__(controller, entry)
-        self._attr_unique_id = f"{entry.entry_id}_cycle_status"
+    def __init__(self, entry: ConfigEntry, controller: CaveAffinageController) -> None:
+        super().__init__(entry, controller)
+        self._attr_unique_id = f"{entry.entry_id}_cycle_en_cours"
 
     @property
     def native_value(self) -> str:
         return self._controller.active_cycle
 
 
-class CaveActiveItemsSensor(_BaseCaveSensor):
-    """Nombre de pièces actuellement en séchage + détails complets en attributs."""
-
+class CaveItemsSensor(_BaseCaveSensor):
     _attr_name = "Pièces en séchage"
     _attr_icon = "mdi:food-steak"
-    _attr_native_unit_of_measurement = "pièces"
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, controller: CaveController, entry: ConfigEntry) -> None:
-        super().__init__(controller, entry)
-        self._attr_unique_id = f"{entry.entry_id}_active_items"
+    def __init__(self, entry: ConfigEntry, controller: CaveAffinageController) -> None:
+        super().__init__(entry, controller)
+        self._attr_unique_id = f"{entry.entry_id}_pieces_en_sechage"
 
     @property
     def native_value(self) -> int:
-        return len(self._controller.items_cache)
+        return int(self._controller.summary.get("active_count", 0))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"items": self._controller.items_cache}
-
+        return {
+            "items": self._controller.summary.get("items", []),
+            "history_items": self._controller.summary.get("history_items", []),
+            "avg_duration_by_type": self._controller.summary.get("avg_duration_by_type", {}),
+        }

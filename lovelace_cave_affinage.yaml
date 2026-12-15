@@ -1,0 +1,163 @@
+title: Cave d'Affinage
+path: cave-affinage
+icon: mdi:food-steak
+cards:
+  # 1. Pilotage climatique & Réglage de l'hystérésis
+  - type: vertical-stack
+    cards:
+      - type: thermostat
+        entity: climate.cave_d_affinage
+        name: Consignes Température & Hygrométrie
+        features:
+          - type: target-humidity
+          - type: climate-hvac-modes
+            hvac_modes:
+              - heat_cool
+              - "off"
+
+      - type: glance
+        title: État en direct
+        entities:
+          - entity: sensor.cave_d_affinage_cycle_en_cours
+            name: Cycle actif
+          - entity: sensor.cave_d_affinage_temperature_cave
+            name: Température
+          - entity: sensor.cave_d_affinage_hygrometrie_cave
+            name: Hygrométrie
+          - entity: sensor.cave_d_affinage_pieces_en_sechage
+            name: Pièces actives
+
+      - type: entities
+        title: Réglage de l'hystérésis
+        show_header_toggle: false
+        entities:
+          - entity: number.cave_d_affinage_hysteresis_temperature
+            name: Hystérésis Température (±°C)
+          - entity: number.cave_d_affinage_hysteresis_hygrometrie
+            name: Hystérésis Hygrométrie (±%)
+
+  # 2. Graphiques de suivi Température & Hygrométrie
+  - type: vertical-stack
+    cards:
+      - type: history-graph
+        title: Suivi Température & Hygrométrie (7 jours)
+        hours_to_show: 168
+        entities:
+          - entity: sensor.cave_d_affinage_temperature_cave
+            name: Température (°C)
+          - entity: sensor.cave_d_affinage_hygrometrie_cave
+            name: Hygrométrie (%)
+
+      - type: history-graph
+        title: Zoom 24h & Cycles
+        hours_to_show: 24
+        entities:
+          - entity: sensor.cave_d_affinage_temperature_cave
+            name: Température 24h (°C)
+          - entity: sensor.cave_d_affinage_hygrometrie_cave
+            name: Hygrométrie 24h (%)
+          - entity: sensor.cave_d_affinage_cycle_en_cours
+            name: Cycle
+
+  # 3. Contenu actuel du séchoir + Fiche de préparation
+  - type: markdown
+    title: Contenu du séchoir (Poids & Fiche de préparation)
+    content: >
+      {% set items = state_attr('sensor.cave_d_affinage_pieces_en_sechage', 'items') %}
+      {% if items and items | length > 0 %}
+      | ID | Pièce | Type | Départ | Actuel | Objectif | Perte | Avanc. | Préparation & Fumage |
+      |:---:|:---|:---|---:|---:|---:|---:|---:|:---|
+      {% for item in items -%}
+      {% set p = item.preparation | default({}) -%}
+      | **#{{ item.id }}** | {{ item.name }} | {{ item.charcuterie_type }} | {{ item.initial_weight_g }} g | **{{ item.current_weight_g }} g** | {{ item.target_weight_g }} g | -{{ item.loss_pct }} % | **{{ item.goal_progress_pct }} %** | {{ p.method | default('-') }} · Sel: {{ p.salt_g | default(0) }} g{% if p.spices %} · {{ p.spices }}{% endif %}{% if p.smoked %} · **Fumé {{ p.smoke_hours | default(0) }} h ({{ p.smoke_wood | default('bois ?') }})**{% else %} · Non fumé{% endif %}{% if p.notes %} · *{{ p.notes }}*{% endif %} |
+      {% endfor %}
+      {% else %}
+      *Aucune pièce actuellement dans le séchoir.*
+      {% endif %}
+
+  # 4. Ajustement des poids & Évaluation / Suppression
+  - type: vertical-stack
+    cards:
+      - type: entities
+        title: Pesée & Ajustement du poids
+        show_header_toggle: false
+        entities:
+          - entity: number.cave_d_affinage_id_piece
+            name: ID de la pièce (#ID)
+          - entity: number.cave_d_affinage_poids_releve
+            name: Nouveau poids mesuré (g)
+          - entity: text.cave_d_affinage_note_pesee
+            name: Note de pesée
+          - entity: button.cave_d_affinage_enregistrer_la_pesee
+            name: Enregistrer la pesée
+
+      - type: entities
+        title: Évaluation, Clôture ou Suppression
+        show_header_toggle: false
+        entities:
+          - entity: number.cave_d_affinage_id_piece
+            name: ID de la pièce à traiter (#ID)
+          - entity: number.cave_d_affinage_note_evaluation
+            name: Note d'évaluation (/10)
+          - entity: text.cave_d_affinage_commentaire_evaluation
+            name: Commentaire / bilan de sèche
+          - entity: select.cave_d_affinage_action_cloture
+            name: Action (completed / archived / deleted)
+          - entity: button.cave_d_affinage_valider_evaluation_ou_suppression
+            name: Valider l'évaluation ou supprimer
+
+  # 5. Ajout d'une pièce & Fiche de préparation complète
+  - type: entities
+    title: Ajouter une pièce & Fiche de préparation
+    show_header_toggle: false
+    entities:
+      - entity: text.cave_d_affinage_nom_nouvelle_piece
+        name: Nom de la pièce
+      - entity: select.cave_d_affinage_type_nouvelle_piece
+        name: Type de pièce
+      - entity: number.cave_d_affinage_poids_initial
+        name: Poids de départ (g)
+      - entity: number.cave_d_affinage_poids_objectif
+        name: Poids objectif (g)
+      - type: divider
+      - entity: select.cave_d_affinage_methode_preparation
+        name: Méthode de préparation
+      - entity: number.cave_d_affinage_quantite_sel
+        name: Quantité de sel (g)
+      - entity: text.cave_d_affinage_epices_aromates
+        name: Épices & quantités (ex. poivre 3g/kg)
+      - entity: switch.cave_d_affinage_piece_fumee
+        name: Pièce fumée ?
+      - entity: number.cave_d_affinage_duree_fumage
+        name: Durée de fumage (heures)
+      - entity: text.cave_d_affinage_bois_fumage
+        name: Bois de fumage (ex. hêtre, chêne)
+      - entity: text.cave_d_affinage_notes_preparation
+        name: Notes de préparation (boyau, durée...)
+      - entity: button.cave_d_affinage_ajouter_la_piece
+        name: Ajouter la pièce au séchoir
+
+  # 6. Historique & Analyse des temps de sèche par article
+  - type: markdown
+    title: Historique & Analyse des temps de sèche par article
+    content: >
+      {% set stats = state_attr('sensor.cave_d_affinage_pieces_en_sechage', 'avg_duration_by_type') %}
+      {% if stats and stats | length > 0 %}
+      **Durée moyenne de sèche constatée par type :**
+      {% for type_name, info in stats.items() -%}
+      - **{{ type_name }}** : {{ info.avg_days }} jours ({{ info.count }} pièce(s))
+      {% endfor %}
+      {% endif %}
+
+      {% set history = state_attr('sensor.cave_d_affinage_pieces_en_sechage', 'history_items') %}
+      {% if history and history | length > 0 %}
+
+      | Pièce | Type | Durée sèche | Perte totale | Note | Préparation / Fumage & Bilan |
+      |:---|:---|---:|---:|:---:|:---|
+      {% for h in history -%}
+      {% set p = h.preparation | default({}) -%}
+      | {{ h.name }} | {{ h.charcuterie_type }} | **{{ h.duration_days | default('?') }} j** | -{{ h.loss_pct | default(0) }} % | **{{ h.rating | default('-') }}/10** | {{ p.method | default('-') }}{% if p.smoked %} · Fumé {{ p.smoke_hours | default(0) }} h ({{ p.smoke_wood | default('') }}){% endif %}{% if h.evaluation_notes %} — *{{ h.evaluation_notes }}*{% endif %} |
+      {% endfor %}
+      {% else %}
+      *Aucune pièce évaluée/clôturée dans l'historique pour le moment.*
+      {% endif %}
